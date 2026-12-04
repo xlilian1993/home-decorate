@@ -1,10 +1,108 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>嘉华天珺 · 99㎡ 中户</title><style>
-*{box-sizing:border-box}body{margin:0;color:#363d34;background:#f4f1ea;font:15px/1.6 system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:20px 4vw}header{border-bottom:1px solid #c8c6b8;display:flex;align-items:baseline;gap:18px}h1{font-family:serif;font-size:clamp(23px,3vw,40px);font-weight:550;margin:0 0 8px}header span,p{color:#62685c}canvas{width:100%;height:min(66vh,780px);display:block;touch-action:none;cursor:grab}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #c8c6b8;padding-top:13px}button{font:inherit;background:#fcfaf5;color:#394438;border:1px solid #b9bcae;border-radius:4px;padding:4px 12px;cursor:pointer}label{display:flex;align-items:center;gap:6px}input{accent-color:#536649;width:90px}p{margin:8px 0;font-size:13px}a{color:#49614e}
-</style><main><header><h1>嘉华天珺 · 99㎡ 中户</h1><span>三室两厅两卫</span></header><canvas id="cv" aria-label="可旋转的住宅剖切模型"></canvas><nav><button id="iso">轴测</button><button id="plan">俯视</button><button id="full">完整墙高</button><label>剖切高度 <input id="cut" type="range" min="0.35" max="2.8" step=".01" value=".88"><output id="val">0.88 m</output></label><label>缩放<input id="size" type="range" min=".65" max="1.8" step=".05" value="1"></label></nav><p>拖动旋转，滚轮缩放。俯视时上北下南，南向从左到右为书房、客厅、主卧。</p><p>按来图南向 9.8 m 面宽校准。净高暂取 2.80 m，门窗高度、家具和材质均为展示假设。墙体和高柜支持剖切。</p><p>参考资料　<a href="https://bj.fang.anjuke.com/loupan/xiangce-528184.html">珺玥中户 99m² · VR 条目</a>　<a href="https://house.leju.com/bj/190506/pic/yangban/p5.shtml/">99㎡ 样板间相册</a>　<a href="https://www.bilibili.com/video/BV1zsqWYeEWy/">项目探访视频（中户待核）</a></p></main><script>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嘉华天珺 · 99㎡ 中户</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#353b35;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:20px clamp(14px,4vw,48px)}
+header,.toolbar,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c8c6b8;padding-bottom:12px}
+h1{font:500 clamp(23px,3vw,38px)/1.2 serif;margin:0}header span,footer,p{color:#60665e}
+.toolbar{margin-top:14px;justify-content:space-between}.buttons{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;background:#fcfaf5;color:#394438;border:1px solid #aeb2a7;border-radius:5px;padding:5px 10px;cursor:pointer}
+canvas{display:block;width:100%;height:clamp(300px,62vh,740px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+label{display:flex;align-items:center;gap:8px}input{accent-color:#536649;width:100px}output{min-width:4.2em;font-variant-numeric:tabular-nums}
+.controls{border-top:1px solid #c8c6b8;padding-top:12px;gap:12px 24px}p,footer{font-size:13px;margin:10px 0}a{color:#49614e}
+@media(max-width:600px){main{padding-top:14px}canvas{height:clamp(290px,94vw,450px)}input{width:72px}header{gap:4px}.controls{gap:10px}}
+</style></head>
+<body><main>
+<header><h1>嘉华天珺 · 99㎡ 中户</h1><span>三室两厅两卫</span></header>
+<div class="toolbar"><label>查看空间 <select id="space"><option>全户型</option></select></label>
+<div class="buttons"><button id="iso">轴测</button><button id="plan">俯视</button><button id="full">完整墙高</button></div></div>
+<canvas id="cv" aria-label="可旋转的住宅剖切模型"></canvas>
+<div class="controls"><label>剖切高度 <input id="cut" type="range" min=".35" max="2.8" step=".01" value=".88"><output id="val">0.88 m</output></label>
+<label>缩放 <input id="size" type="range" min=".65" max="1.8" step=".05" value="1"></label></div>
+<p id="detail" aria-live="polite"></p>
+<p>拖动旋转，滚轮缩放。俯视时上北下南。户型按南向 9.8 米面宽校准，净高暂取 2.80 米。家具尺寸、色彩和柜体细节按画面估算。</p>
+<footer><a href="https://www.xiaohongshu.com/explore/6aed324d000000002b00022d">样板房视频 · 小红书</a><a href="apartment-99sqm.dae" download>下载 SketchUp 模型</a></footer>
+</main><script>
 RENDER
-const model=MODEL;let az=-.34,el=.98,pending=false,drag=null;
-const ctx=cv.getContext('2d');function draw(){pending=false;let r=Math.min(devicePixelRatio,1.4,1400/cv.clientWidth);cv.width=Math.max(1,Math.round(cv.clientWidth*r));cv.height=Math.max(1,Math.round(cv.clientHeight*r));ctx.putImageData(new ImageData(render(model,cv.width,cv.height,az,el,+cut.value,+size.value),cv.width,cv.height),0,0);val.value=(+cut.value).toFixed(2)+' m'}
+const model=MODEL;
+const rooms = [
+  ['玄关', 378,230,442,340,'00:09–00:24　入户高柜、家政收纳与叠放洗烘机。'],
+  ['客餐厅',438,230,586,487,'00:33、00:57、01:21　圆桌与展示餐边柜连接客厅，灰色地砖延伸至南窗。'],
+  ['厨房',445,155,573,233,'00:36–00:44　窗下水槽、深色操作台与暖灰色柜门。'],
+  ['书房',332,358,442,487,'00:45–00:55　靠墙的多屏工位与带灯陈列架。'],
+  ['主卧',566,332,687,487,'01:03–01:20　浅色软包床头、床边灯与窗下长凳。'],
+  ['儿童房',566,155,687,275,'01:33–01:42　单人床、浅绿色床品与窗下书桌。'],
+  ['客卫',382,128,451,232,'00:24–00:30　临窗淋浴区与深色隔断边框。'],
+  ['主卫',582,271,687,337,'01:12–01:17　镜柜、洗手台与独立淋浴区。']
+];
+const space=document.querySelector('#space');
+for (const [name] of rooms) space.add(new Option(name,name));
+const ctx=cv.getContext('2d');
+let objects=model, view=null, az=-.34, el=.98, pending=false, drag=null;
+
+// Clip the floor and shared walls to the selected room before projection.
+function clipEdge(points, axis, limit, sign) {
+  const polygon=[];
+  let prev=points.at(-1);
+  for (const curr of points) {
+    const d0=(prev[axis]-limit)*sign, d1=(curr[axis]-limit)*sign;
+    if ((d0<0)!==(d1<0)) {
+      const t=d0/(d0-d1);
+      polygon.push(prev.map((v,i)=>v+(curr[i]-v)*t));
+    }
+    if (d1>=0) polygon.push(curr);
+    prev=curr;
+  }
+  return polygon;
+}
+const roomGroups = {
+  '玄关':['玄关及餐边柜'], '客餐厅':['起居室','餐厅'], '儿童房':['次卧']
+};
+function selectSpace() {
+  const room=rooms[space.selectedIndex-1];
+  objects=model;view=null;
+  detail.textContent='全户型 · 从左侧玄关进入餐厅，南侧依次为书房、客厅和主卧。';
+  if(room){
+    const [,left,top,right,bottom,caption]=room, unit=9.8/349;
+    const west=(left-490)*unit, east=(right-490)*unit, north=(317-top)*unit, south=(317-bottom)*unit;
+    const span=Math.hypot(east-west,north-south);
+    view={az:({'书房':1.05,'儿童房':.72,'玄关':.50}[room[0]] ?? -.34),x:(west+east)/2,y:(north+south)/2,width:span*1.12,height:span*.94+1.6};
+    objects=[];
+    const groups=new Set(['楼板','墙体与洞口',...(roomGroups[room[0]] ?? [room[0]])]);
+    for(const object of model){
+      if(!groups.has(object[0])) continue;
+      let polygon=object[2];
+      for(const [axis,limit,sign] of [[0,west,1],[0,east,-1],[1,south,1],[1,north,-1]]){
+        polygon=clipEdge(polygon,axis,limit,sign);
+        if(polygon.length<3) break;
+      }
+      const area=polygon.reduce((sum,[x,y],i)=>{
+        const next=polygon[(i+1)%polygon.length];
+        return sum+x*next[1]-y*next[0];
+      },0);
+      if(Math.abs(area)>1e-8) objects.push([...object.slice(0,2),polygon,...object.slice(3)]);
+    }
+    detail.textContent=caption;
+  }
+  resetView();
+}
+function draw(){
+  pending=false;
+  const r=Math.min(devicePixelRatio,1.4,1400/cv.clientWidth);
+  cv.width=Math.max(1,Math.round(cv.clientWidth*r));cv.height=Math.max(1,Math.round(cv.clientHeight*r));
+  ctx.putImageData(new ImageData(render(objects,cv.width,cv.height,az,el,+cut.value,+size.value,view),cv.width,cv.height),0,0);
+  val.value=(+cut.value).toFixed(2)+' m';
+}
 function refresh(){if(!pending){pending=true;requestAnimationFrame(draw)}}
-cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.009;el=Math.max(.22,Math.min(Math.PI/2,el+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY];refresh()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
-cv.onwheel=e=>{e.preventDefault();size.value=Math.max(.65,Math.min(1.8,+size.value+(e.deltaY<0?.08:-.08)));refresh()};iso.onclick=()=>{az=-.34;el=.98;size.value=1;cut.value=.88;refresh()};plan.onclick=()=>{az=0;el=Math.PI/2;refresh()};full.onclick=()=>{cut.value=2.8;refresh()};cut.oninput=size.oninput=window.onresize=refresh;refresh();
-</script></html>
+function resetView(){az=view?.az ?? -.34;el=.98;size.value=1;cut.value=.88;refresh()}
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.009;el=Math.max(.22,Math.min(Math.PI/2,el+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY];refresh()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onwheel=e=>{e.preventDefault();size.value=Math.max(.65,Math.min(1.8,+size.value+(e.deltaY<0?.08:-.08)));refresh()};
+space.onchange=selectSpace;iso.onclick=resetView;plan.onclick=()=>{az=0;el=Math.PI/2;refresh()};full.onclick=()=>{cut.value=2.8;refresh()};
+cut.oninput=size.oninput=window.onresize=refresh;selectSpace();
+</script></body></html>

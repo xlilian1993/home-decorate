@@ -1,7 +1,10 @@
-function render(houses,W,H,az=-.34,el=.98,cap=.88,zoom=1){
+function render(houses,W,H,az=-.34,el=.98,cap=.88,zoom=1,view=null){
  const bytes=new Uint8ClampedArray(W*H*4), depth=new Float32Array(W*H).fill(-1e6);
- const sh=512, shadow=new Float32Array(sh*sh).fill(-1e6), scale=Math.min(W/15.6,H/13.8)*zoom, sx=Math.sin(az),cx=Math.cos(az),se=Math.sin(el),ce=Math.cos(el);
- const camera=(x,y,z)=>[W/2+(x*cx+y*sx)*scale,H/2-((-x*sx+y*cx-.22)*se+(z-.38)*ce)*scale,(x*sx-y*cx)*ce+z*se];
+ const sh=512, shadow=new Float32Array(sh*sh).fill(-1e6), scale=Math.min(W/(view?.width ?? 15.6),H/(view?.height ?? 13.8))*zoom, sx=Math.sin(az),cx=Math.cos(az),se=Math.sin(el),ce=Math.cos(el);
+ const camera=(worldX,worldY,z)=>{
+   const x=worldX-(view?.x ?? 0), y=worldY-(view?.y ?? 0);
+   return [W/2+(x*cx+y*sx)*scale,H/2-((-x*sx+y*cx-.22)*se+(z-.38)*ce)*scale,(x*sx-y*cx)*ce+z*se];
+ };
  const sun=(x,y,z)=>[sh/2+(x+.48*z)*30,sh/2+(y-.32*z)*30,z];
  function triangle(a,b,c,fn,w,h){
   const area=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(Math.abs(area)<1e-8)return;
@@ -22,7 +25,8 @@ function render(houses,W,H,az=-.34,el=.98,cap=.88,zoom=1){
    }
  }
  for(const [room,n,p,b,top,hex,cut] of houses){
-    const t=cut?Math.min(top,cap):top;if(b>=t)continue;
+    const sectioned = cut && (!view || room === '墙体与洞口' || n === '垂地帘');
+    const t=sectioned?Math.min(top,cap):top;if(b>=t)continue;
     const c=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
     const lo=p.map(([x,y])=>[x,y,b]),hi=p.map(([x,y])=>[x,y,t]);
     face(hi,cut&&top>cap&&n==='墙体'?[156,146,128]:c,1.055);
